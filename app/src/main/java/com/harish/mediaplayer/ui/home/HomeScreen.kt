@@ -82,6 +82,7 @@ fun HomeRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val searchIndex by viewModel.searchIndex.collectAsStateWithLifecycle()
+    val sortOrder by viewModel.sortOrder.collectAsStateWithLifecycle() // songs; saved on the phone
     // Comes from the service, so the list, mini player and notification always agree.
     // Kept as a State (not read here!) so the 2x-per-second position updates only redraw
     // the player UI that shows the position, not this whole screen and its song list.
@@ -99,6 +100,8 @@ fun HomeRoute(
         state = state,
         library = library,
         searchIndex = searchIndex,
+        sortOrder = sortOrder,
+        onSortOrderChange = viewModel::setSortOrder,
         playbackState = playbackState,
         onRefresh = viewModel::refresh,
         onMenuClick = onMenuClick,
@@ -142,6 +145,8 @@ private fun HomeScreen(
     state: HomeUiState,
     library: LibraryData,
     searchIndex: SongSearchIndex?,
+    sortOrder: SortOrder,
+    onSortOrderChange: (SortOrder) -> Unit,
     playbackState: State<PlaybackState>,
     onRefresh: () -> Unit,
     onMenuClick: () -> Unit,
@@ -155,7 +160,6 @@ private fun HomeScreen(
     onMessage: (String) -> Unit
 ) {
     val songs = state.songs
-    var sortOrder by rememberSaveable { mutableStateOf(SortOrder.DATE_MODIFIED) } // songs; survives rotation
     val sortedSongs = remember(songs, sortOrder) { songs.sortedByOrder(sortOrder) }
     // Only these two coarse values drive the list; derivedStateOf ignores position ticks
     val currentSong by remember { derivedStateOf { playbackState.value.currentSong } }
@@ -244,8 +248,8 @@ private fun HomeScreen(
                 val openedNow = openKey?.let(SongCollection::fromKey)
                 val headerSort: HeaderSort? = when {
                     openedNow is SongCollection.CustomPlaylist -> null
-                    openedNow != null -> songHeaderSort(sortOrder) { sortOrder = it }
-                    selectedTab == LibraryTab.SONGS -> songHeaderSort(sortOrder) { sortOrder = it }
+                    openedNow != null -> songHeaderSort(sortOrder, onSortOrderChange)
+                    selectedTab == LibraryTab.SONGS -> songHeaderSort(sortOrder, onSortOrderChange)
                     else -> null
                 }
 

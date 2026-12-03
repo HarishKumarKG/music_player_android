@@ -8,10 +8,12 @@ import com.harish.mediaplayer.data.files.FileRenamer
 import com.harish.mediaplayer.data.files.FolderRenamer
 import com.harish.mediaplayer.data.files.RenameResult
 import com.harish.mediaplayer.data.library.LibraryRepository
+import com.harish.mediaplayer.data.settings.SortRepository
 import com.harish.mediaplayer.data.song.SongRepository
 import com.harish.mediaplayer.domain.library.SongSearchIndex
 import com.harish.mediaplayer.domain.model.LibraryData
 import com.harish.mediaplayer.domain.model.Song
+import com.harish.mediaplayer.domain.model.SortOrder
 import com.harish.mediaplayer.playback.PlaybackStateHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,8 +37,13 @@ class HomeViewModel @Inject constructor(
     private val songRepository: SongRepository,
     private val libraryRepository: LibraryRepository,
     private val fileRenamer: FileRenamer,
-    private val folderRenamer: FolderRenamer
+    private val folderRenamer: FolderRenamer,
+    private val sortRepository: SortRepository
 ) : ViewModel() {
+
+    /** Song sort, remembered on the phone (same order after leaving a folder or restarting). */
+    val sortOrder: StateFlow<SortOrder> = sortRepository.songSort
+    fun setSortOrder(order: SortOrder) = sortRepository.setSongSort(order)
 
     /** Favourites + playlists (saved on disk by LibraryRepository). */
     val library: StateFlow<LibraryData> = libraryRepository.data
